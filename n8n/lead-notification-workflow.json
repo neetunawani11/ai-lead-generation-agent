@@ -1,0 +1,94 @@
+{
+  "name": "AI Lead Agent - Lead Created Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-lead-created",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000001",
+      "name": "Lead Created Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "ai-lead-created"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000002",
+              "name": "event",
+              "value": "={{ $json.body.event || 'lead.created' }}",
+              "type": "string"
+            },
+            {
+              "id": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000003",
+              "name": "lead_name",
+              "value": "={{ $json.body.lead.name }}",
+              "type": "string"
+            },
+            {
+              "id": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000004",
+              "name": "lead_email",
+              "value": "={{ $json.body.lead.email }}",
+              "type": "string"
+            },
+            {
+              "id": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000005",
+              "name": "priority",
+              "value": "={{ $json.body.lead.priority }}",
+              "type": "string"
+            },
+            {
+              "id": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000006",
+              "name": "score",
+              "value": "={{ $json.body.lead.score }}",
+              "type": "number"
+            },
+            {
+              "id": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000007",
+              "name": "summary",
+              "value": "={{ $json.body.lead.summary }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000008",
+      "name": "Prepare Lead Notification",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, received: true, lead_email: $json.lead_email, priority: $json.priority } }}",
+        "options": {}
+      },
+      "id": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000009",
+      "name": "Acknowledge Event",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Lead Created Webhook": {
+      "main": [[{"node": "Prepare Lead Notification", "type": "main", "index": 0}]]
+    },
+    "Prepare Lead Notification": {
+      "main": [[{"node": "Acknowledge Event", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2c26f4c1-1f0d-4a3b-a92c-56ef4a000010"
+}
